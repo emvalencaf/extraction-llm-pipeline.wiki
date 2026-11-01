@@ -1,0 +1,17 @@
+# Decisions
+
+* [Hexagonal package, shipped as container images](decisions-0001-hexagonal-package-and-container-images) - All code lives in one package, `src/invoice_extraction/`, split into `domain/`, `application/`, `adapters/`, `compositio
+* [Text-first input, staged in S3 zones](decisions-0002-text-first-input-in-s3-zones) - The model receives the text layer of the PDF, never the native PDF
+* [Reversible anonymization with Presidio and our own Placeholder map](decisions-0003-reversible-anonymization-with-presidio) - Seller and client identity, tax ids, contacts and bank details are replaced by `[TYPE_n]` placeholders before the model 
+* [Business failures are terminal; the DLQ is for infrastructure only](decisions-0004-business-failures-are-terminal-dlq-is-for-infrastructure) - When validation still fails after repair and escalation, or the PDF has no text layer, the job ends as `failed_validatio
+* [Presigned S3 upload, with S3 events going straight to SQS](decisions-0005-presigned-upload-and-s3-events-straight-to-sqs) - `POST /jobs` returns a presigned PUT URL and the client uploads the PDF to `raw/{job_id}.pdf`, so the 10 MB and 29 s API
+* [Prompts live in git, versioned by content hash](decisions-0006-prompts-in-git-versioned-by-content-hash) - The Prompt Bundle (system prompt, few-shot examples, repair prompt, per-model settings) is a set of files packaged into 
+* [60/20/20 split where the Test Set is never used for tuning](decisions-0007-train-validation-test-split-with-untouchable-test-set) - The 100 Kaggle invoices are split 60 train, 20 validation and 20 test, seeded and stratified by item count, and committe
+* [Deterministic regression gate with a committed baseline](decisions-0008-deterministic-regression-gate-with-committed-baseline) - The gate runs the real graph in-process in CI on the Test Set, scoring with assayer's deterministic per-field metrics ag
+* [One `prod` environment, no staging](decisions-0009-single-prod-environment) - There is a single `prod` environment: no dev, staging or ephemeral stack
+* [Terraform state, bootstrap and full teardown](decisions-0010-terraform-state-bootstrap-and-teardown) - `infra/bootstrap/` (local state, run once by hand) creates the state bucket and this repository's CI roles; everything e
+* [Native API Gateway key, 403 on a bad key, single-tenant access](decisions-0011-native-api-gateway-key-and-single-tenant-access) - The API is a REST API (HTTP APIs have no API keys) with a native key on a usage plan, so API Gateway rejects bad calls b
+* [Local stack from per-service emulators, with a fake Gemini](decisions-0012-local-stack-emulators-and-fake-gemini) - The local stack uses the Lambda RIE with the real image, DynamoDB Local, a moto S3 server and ElasticMQ for the queues, 
+* [Wide events with embedded metrics; no LangSmith](decisions-0013-wide-events-and-emf-without-langsmith) - Observability is two JSON wide events joined by `job_id` (`llm_call` and `job`), with CloudWatch metrics embedded as EMF
+* [Deploy from `master` behind approval; rollback is a revert](decisions-0014-deploy-from-master-with-approval-and-no-auto-rollback) - `deploy.yml` runs on push to `master`: gate (only if extraction paths changed since the last successful deployment), `te
+* [Secrets in SSM Standard SecureString](decisions-0015-secrets-in-ssm-standard-securestring) - The production Gemini key and the API key live in SSM SecureString parameters of the Standard tier, encrypted with the A
